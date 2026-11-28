@@ -1,7 +1,7 @@
 ﻿param(
     [switch]$Start,
     [switch]$RemoveStartup,
-    [string]$AhkExe = 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe'
+    [string]$AhkExe = ''
 )
 $ErrorActionPreference = 'Stop'
 $scriptFile = Join-Path $PSScriptRoot 'AirPodsFastConnect.ahk'
@@ -13,6 +13,15 @@ if ($RemoveStartup) {
     }
     Write-Output '自動起動を解除しました。常駐終了はトレイの「終了」から行ってください。'
     exit
+}
+# winget installs AutoHotkey per-user or machine-wide depending on the PC, so look in both.
+if (-not $AhkExe) {
+    $candidates = @(
+        (Join-Path $env:ProgramFiles 'AutoHotkey\v2\AutoHotkey64.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Programs\AutoHotkey\v2\AutoHotkey64.exe')
+    )
+    $AhkExe = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if (-not $AhkExe) { $AhkExe = $candidates -join ' / ' }
 }
 if (-not (Test-Path -LiteralPath $AhkExe)) {
     throw "AutoHotkey v2 (64bit) が見つかりません: $AhkExe`n先にインストールしてください:  winget install AutoHotkey.AutoHotkey"
