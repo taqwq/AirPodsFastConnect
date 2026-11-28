@@ -1,0 +1,7 @@
+logs/
+*.old
+# per-PC values (written automatically on first start)
+config.ini
+# optional third-party fallback; see README
+tools/
+
